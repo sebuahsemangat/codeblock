@@ -32,7 +32,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { levels } from '@/lib/levels';
-import type { CodeBlock, Level, Position } from '@/lib/types';
+import type { CodeBlock, Level, Position, BlockType } from '@/lib/types';
 import { executeCode } from '@/lib/puzzle-engine';
 import { getHintAction } from '@/app/actions';
 import { CodeblocksLogo } from './codeblocks-logo';
@@ -316,6 +316,9 @@ export default function CodeBlocksGame() {
           </CardContent>
         </Card>
       </main>
+      <footer className="text-center text-muted-foreground text-sm p-2">
+        Created by ICSO SMK Informatika Sumedang
+      </footer>
     </div>
   );
 }
