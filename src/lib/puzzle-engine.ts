@@ -21,7 +21,7 @@ export function executeCode(
       newPos.y < 0 ||
       newPos.y >= level.gridSize.height
     ) {
-      throw new Error("The bot went out of bounds!");
+      throw new Error("Bot keluar dari batas!");
     }
     state.pos = newPos;
     path.push(newPos);
@@ -70,7 +70,7 @@ export function executeCode(
         }
 
         if (loopEndIndex === -1) {
-          throw new Error('Mismatched loop blocks. Every "Loop Start" needs a "Loop End".');
+          throw new Error('Blok loop tidak cocok. Setiap "Mulai Ulang" membutuhkan "Selesai Ulang".');
         }
 
         const loopBody = blocks.slice(loopStartIndex + 1, loopEndIndex);
@@ -90,7 +90,7 @@ export function executeCode(
   const success = !error && state.pos.x === level.goal.x && state.pos.y === level.goal.y;
   
   if (!error && !success) {
-      error = "The bot didn't reach the goal. Check your logic and try again.";
+      error = "Bot tidak mencapai tujuan. Periksa logika Anda dan coba lagi.";
   }
 
   return { path, finalState: state, success, error };

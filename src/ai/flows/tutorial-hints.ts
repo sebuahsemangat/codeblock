@@ -13,22 +13,22 @@ import {z} from 'genkit';
 const GetHintInputSchema = z.object({
   puzzleState: z
     .string()
-    .describe('The current state of the puzzle, represented as a string.'),
+    .describe('Keadaan teka-teki saat ini, direpresentasikan sebagai string.'),
   errorMessages: z
     .array(z.string())
     .describe(
-      'A list of error messages encountered by the user while attempting to solve the puzzle.'
+      'Daftar pesan kesalahan yang ditemui pengguna saat mencoba menyelesaikan teka-teki.'
     ),
   previousHints: z
     .array(z.string())
     .describe(
-      'A list of hints that have already been provided to the user. This should be taken into account so the model does not repeat previous hints.'
+      'Daftar petunjuk yang sudah diberikan kepada pengguna. Ini harus diperhitungkan agar model tidak mengulangi petunjuk sebelumnya.'
     ),
 });
 export type GetHintInput = z.infer<typeof GetHintInputSchema>;
 
 const GetHintOutputSchema = z.object({
-  hint: z.string().describe('A context-aware hint or suggestion for the user.'),
+  hint: z.string().describe('Petunjuk atau saran yang sadar konteks untuk pengguna.'),
 });
 export type GetHintOutput = z.infer<typeof GetHintOutputSchema>;
 
@@ -40,15 +40,15 @@ const prompt = ai.definePrompt({
   name: 'getHintPrompt',
   input: {schema: GetHintInputSchema},
   output: {schema: GetHintOutputSchema},
-  prompt: `You are an AI-powered assistant in a coding puzzle game, designed to provide helpful and non-repeating hints to users who are stuck.  Consider the user's current puzzle state, any errors they have encountered, and hints you have previously provided.
+  prompt: `Anda adalah asisten bertenaga AI dalam game teka-teki coding, yang dirancang untuk memberikan petunjuk yang membantu dan tidak berulang kepada pengguna yang buntu. Pertimbangkan keadaan teka-teki pengguna saat ini, setiap kesalahan yang mereka temui, dan petunjuk yang sebelumnya telah Anda berikan.
 
-Puzzle State: {{{puzzleState}}}
-Errors: {{#if errorMessages}}{{#each errorMessages}}- {{{this}}}{{/each}}{{else}}No errors{{/if}}
-Previous Hints: {{#if previousHints}}{{#each previousHints}}- {{{this}}}{{/each}}{{else}}No previous hints{{/if}}
+Keadaan Teka-teki: {{{puzzleState}}}
+Kesalahan: {{#if errorMessages}}{{#each errorMessages}}- {{{this}}}{{/each}}{{else}}Tidak ada kesalahan{{/if}}
+Petunjuk Sebelumnya: {{#if previousHints}}{{#each previousHints}}- {{{this}}}{{/each}}{{else}}Tidak ada petunjuk sebelumnya{{/if}}
 
-Based on this information, provide a single, clear, and actionable hint to help the user progress. Focus on a specific aspect of the puzzle and avoid giving away the solution directly.
+Berdasarkan informasi ini, berikan satu petunjuk yang jelas dan dapat ditindaklanjuti untuk membantu pengguna maju. Fokus pada aspek spesifik dari teka-teki dan hindari memberikan solusi secara langsung.
 
-Hint:`,
+Petunjuk:`,
 });
 
 const getHintFlow = ai.defineFlow(

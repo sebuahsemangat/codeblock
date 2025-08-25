@@ -3,155 +3,155 @@ import type { Level } from './types';
 export const levels: Level[] = [
   {
     id: 1,
-    name: 'Level 1: The First Step',
-    description: 'Guide the bot to the green square. Use the "Move Forward" block to reach the goal.',
+    name: 'Langkah Pertama',
+    description: 'Pandu bot ke kotak hijau. Gunakan blok "Maju" untuk mencapai tujuan.',
     gridSize: { width: 5, height: 1 },
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 2, y: 0 },
     availableBlocks: ['MOVE_FORWARD'],
     library: [
       {
-        title: 'Move Forward',
-        code: 'The bot moves one step in the direction it is facing.'
+        title: 'Maju',
+        code: 'Bot bergerak satu langkah ke arah yang dihadapinya.'
       }
     ]
   },
   {
     id: 2,
-    name: 'Level 2: Making a Turn',
-    description: 'Sometimes you need to change direction. Use "Turn Left" and "Move Forward" to navigate the corner.',
+    name: 'Berbelok',
+    description: 'Terkadang Anda perlu mengubah arah. Gunakan "Belok Kiri" dan "Maju" untuk menavigasi tikungan.',
     gridSize: { width: 3, height: 3 },
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 2, y: 2 },
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT'],
     library: [
        {
-        title: 'Turn Left / Right',
-        code: 'The bot rotates 90 degrees on the spot without moving.'
+        title: 'Belok Kiri / Kanan',
+        code: 'Bot berputar 90 derajat di tempat tanpa bergerak.'
       }
     ]
   },
   {
     id: 3,
-    name: 'Level 3: Loop the Loop',
-    description: 'Repetitive tasks can be simplified with loops. Use the "Loop" blocks to repeat actions.',
+    name: 'Mengulang-ulang',
+    description: 'Tugas yang berulang dapat disederhanakan dengan loop. Gunakan blok "Loop" untuk mengulangi tindakan.',
     gridSize: { width: 6, height: 1 },
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 5, y: 0 },
     availableBlocks: ['MOVE_FORWARD', 'LOOP_START', 'LOOP_END'],
     library: [
        {
-        title: 'Loops',
-        code: 'Place blocks between "Loop Start" and "Loop End" to repeat them. Set the number of repetitions on the "Loop Start" block.'
+        title: 'Loop',
+        code: 'Tempatkan blok di antara "Mulai Loop" dan "Akhiri Loop" untuk mengulanginya. Atur jumlah pengulangan pada blok "Mulai Loop".'
       }
     ]
   },
   {
     id: 4,
-    name: 'Level 4: Zigzag',
-    description: 'Navigate a simple zigzag pattern. Combine turns and moves to reach the goal.',
+    name: 'Zigzag',
+    description: 'Navigasi pola zigzag sederhana. Gabungkan belokan dan gerakan untuk mencapai tujuan.',
     gridSize: { width: 4, height: 3 },
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 0, y: 2 },
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT'],
     library: [
       {
-        title: 'Move Forward',
-        code: 'The bot moves one step in the direction it is facing.'
+        title: 'Maju',
+        code: 'Bot bergerak satu langkah ke arah yang dihadapinya.'
       },
       {
-        title: 'Turn Left / Right',
-        code: 'The bot rotates 90 degrees on the spot without moving.'
+        title: 'Belok Kiri / Kanan',
+        code: 'Bot berputar 90 derajat di tempat tanpa bergerak.'
       }
     ]
   },
   {
     id: 5,
-    name: 'Level 5: The Square Dance',
-    description: 'Use a loop to move in a square and return to the start.',
+    name: 'Tarian Kotak',
+    description: 'Gunakan loop untuk bergerak dalam bentuk kotak dan kembali ke awal.',
     gridSize: { width: 4, height: 4 },
     start: { pos: { x: 1, y: 1 }, dir: 'RIGHT' },
     goal: { x: 1, y: 1 },
     availableBlocks: ['MOVE_FORWARD', 'TURN_RIGHT', 'LOOP_START', 'LOOP_END'],
     library: [
        {
-        title: 'Loops',
-        code: 'Combine loops with turns to create geometric patterns.'
+        title: 'Loop',
+        code: 'Gabungkan loop dengan belokan untuk membuat pola geometris.'
       }
     ]
   },
   {
     id: 6,
-    name: 'Level 6: Obstacle Course',
-    description: 'Navigate around the empty spaces to reach the goal.',
+    name: 'Lintasan Rintangan',
+    description: 'Navigasi di sekitar ruang kosong untuk mencapai tujuan.',
     gridSize: { width: 5, height: 5 },
     start: { pos: { x: 0, y: 2 }, dir: 'RIGHT' },
     goal: { x: 4, y: 2 },
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT'],
     library: [
       {
-        title: 'Careful planning',
-        code: 'Plan your moves to avoid going out of bounds. There is no path in the center.'
+        title: 'Perencanaan yang cermat',
+        code: 'Rencanakan gerakan Anda untuk menghindari keluar batas. Tidak ada jalan di tengah.'
       }
     ]
   },
   {
     id: 7,
-    name: 'Level 7: Looping Stairs',
-    description: 'Use loops to create a staircase pattern.',
+    name: 'Tangga Berulang',
+    description: 'Gunakan loop untuk membuat pola tangga.',
     gridSize: { width: 6, height: 6 },
     start: { pos: { x: 0, y: 5 }, dir: 'UP' },
     goal: { x: 5, y: 0 },
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT', 'LOOP_START', 'LOOP_END'],
     library: [
        {
-        title: 'Complex Loops',
-        code: 'A sequence of moves and turns inside a loop can create complex paths.'
+        title: 'Loop Kompleks',
+        code: 'Urutan gerakan dan belokan di dalam loop dapat membuat jalur yang kompleks.'
       }
     ]
   },
   {
     id: 8,
-    name: 'Level 8: The Maze',
-    description: 'A simple maze to test your pathfinding skills.',
+    name: 'Labirin',
+    description: 'Labirin sederhana untuk menguji keterampilan mencari jalan Anda.',
     gridSize: { width: 7, height: 7 },
     start: { pos: { x: 1, y: 1 }, dir: 'RIGHT' },
     goal: { x: 5, y: 5 },
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT'],
     library: [
        {
-        title: 'Maze Solving',
-        code: 'Follow the path carefully. Not all routes lead to the goal.'
+        title: 'Memecahkan Labirin',
+        code: 'Ikuti jalan dengan hati-hati. Tidak semua rute menuju tujuan.'
       }
     ]
   },
   {
     id: 9,
-    name: 'Level 9: Looping Maze',
-    description: 'This maze has a repeating pattern. Can you solve it with a loop?',
+    name: 'Labirin Berulang',
+    description: 'Labirin ini memiliki pola berulang. Bisakah Anda menyelesaikannya dengan loop?',
     gridSize: { width: 8, height: 5 },
     start: { pos: { x: 0, y: 2 }, dir: 'RIGHT' },
     goal: { x: 7, y: 2 },
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT', 'LOOP_START', 'LOOP_END'],
     library: [
        {
-        title: 'Pattern Recognition',
-        code: 'Identify the repeating section of the maze and loop through it.'
+        title: 'Pengenalan Pola',
+        code: 'Identifikasi bagian labirin yang berulang dan ulangi bagian tersebut.'
       }
     ]
   },
   {
     id: 10,
-    name: 'Level 10: The Final Challenge',
-    description: 'Combine everything you have learned to solve this final puzzle.',
+    name: 'Tantangan Terakhir',
+    description: 'Gabungkan semua yang telah Anda pelajari untuk menyelesaikan teka-teki terakhir ini.',
     gridSize: { width: 8, height: 8 },
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 7, y: 7 },
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT', 'LOOP_START', 'LOOP_END'],
     library: [
        {
-        title: 'Master Programmer',
-        code: 'Use loops and conditional logic to create the most efficient solution.'
+        title: 'Programmer Ahli',
+        code: 'Gunakan loop dan logika kondisional untuk membuat solusi yang paling efisien.'
       }
     ]
   }

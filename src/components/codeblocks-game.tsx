@@ -32,7 +32,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { levels } from '@/lib/levels';
-import type { CodeBlock, Level, BlockType, Position } from '@/lib/types';
+import type { CodeBlock, Level, Position } from '@/lib/types';
 import { executeCode } from '@/lib/puzzle-engine';
 import { getHintAction } from '@/app/actions';
 import { CodeblocksLogo } from './codeblocks-logo';
@@ -53,6 +53,14 @@ const BLOCK_COLORS: Record<BlockType, string> = {
   LOOP_START: 'bg-purple-500 hover:bg-purple-600',
   LOOP_END: 'bg-purple-500 hover:bg-purple-600',
 };
+
+const BLOCK_NAMES: Record<BlockType, string> = {
+  MOVE_FORWARD: 'Maju',
+  TURN_LEFT: 'Belok Kiri',
+  TURN_RIGHT: 'Belok Kanan',
+  LOOP_START: 'Mulai Ulang',
+  LOOP_END: 'Selesai Ulang',
+}
 
 export default function CodeBlocksGame() {
   const [levelIndex, setLevelIndex] = useState(0);
@@ -119,14 +127,14 @@ export default function CodeBlocksGame() {
         clearInterval(interval);
         setIsExecuting(false);
         if (result.success) {
-          setMessage({ type: 'success', text: 'Level Complete! Well done!' });
+          setMessage({ type: 'success', text: 'Level Selesai! Kerja bagus!' });
           toast({
-            title: "Success!",
-            description: "You've completed the level.",
+            title: "Sukses!",
+            description: "Anda telah menyelesaikan level.",
             variant: "default",
           })
         } else {
-          setMessage({ type: 'error', text: result.error || 'Something went wrong.' });
+          setMessage({ type: 'error', text: result.error || 'Terjadi kesalahan.' });
         }
       }
     }, 200);
@@ -147,6 +155,17 @@ export default function CodeBlocksGame() {
     });
   };
 
+  const getMessageTitle = (type: 'success' | 'error' | 'hint') => {
+    switch (type) {
+      case 'success':
+        return 'Sukses';
+      case 'error':
+        return 'Kesalahan';
+      case 'hint':
+        return 'Petunjuk';
+    }
+  };
+
   return (
     <div className="flex flex-col h-screen bg-background text-foreground p-4 gap-4">
       <header className="flex items-center justify-between bg-card p-2 rounded-lg border">
@@ -158,7 +177,7 @@ export default function CodeBlocksGame() {
           <span className="font-semibold">{currentLevel.name}</span>
           <Select value={String(levelIndex)} onValueChange={(v) => setLevelIndex(Number(v))}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Select Level" />
+              <SelectValue placeholder="Pilih Level" />
             </SelectTrigger>
             <SelectContent>
               {levels.map((level, index) => (
@@ -174,17 +193,17 @@ export default function CodeBlocksGame() {
       <main className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 min-h-0">
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle>Toolbox</CardTitle>
+            <CardTitle>Kotak Alat</CardTitle>
           </CardHeader>
           <CardContent className="flex-1">
             <Tabs defaultValue="blocks">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="blocks"><Blocks className="w-4 h-4 mr-2"/>Blocks</TabsTrigger>
-                <TabsTrigger value="library"><BookOpen className="w-4 h-4 mr-2"/>Library</TabsTrigger>
+                <TabsTrigger value="blocks"><Blocks className="w-4 h-4 mr-2"/>Blok</TabsTrigger>
+                <TabsTrigger value="library"><BookOpen className="w-4 h-4 mr-2"/>Pustaka</TabsTrigger>
               </TabsList>
               <TabsContent value="blocks" className="mt-4">
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">Click a block to add it to your program.</p>
+                  <p className="text-sm text-muted-foreground">Klik sebuah blok untuk menambahkannya ke program Anda.</p>
                   {currentLevel.availableBlocks.map((type) => (
                     <Button
                       key={type}
@@ -192,7 +211,7 @@ export default function CodeBlocksGame() {
                       className={`w-full justify-start gap-2 text-white ${BLOCK_COLORS[type]}`}
                     >
                       {React.createElement(BLOCK_ICONS[type], { className: 'w-4 h-4' })}
-                      {type.replace(/_/g, ' ')}
+                      {BLOCK_NAMES[type]}
                     </Button>
                   ))}
                 </div>
@@ -211,21 +230,21 @@ export default function CodeBlocksGame() {
 
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle>Workspace</CardTitle>
+            <CardTitle>Area Kerja</CardTitle>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col gap-4">
             <div className="flex-1 border rounded-lg p-2 space-y-2 overflow-y-auto min-h-[200px] bg-muted/20">
-              {userCode.length === 0 && <p className="text-center text-muted-foreground p-8">Add blocks from the toolbox to start</p>}
+              {userCode.length === 0 && <p className="text-center text-muted-foreground p-8">Tambahkan blok dari kotak alat untuk memulai</p>}
               {userCode.map((block, index) => (
                 <div key={block.id} className={`flex items-center justify-between p-2 rounded-md text-white ${BLOCK_COLORS[block.type]}`}>
                   <div className="flex items-center gap-2">
                     {React.createElement(BLOCK_ICONS[block.type], { className: 'w-4 h-4' })}
-                    <span>{block.type.replace(/_/g, ' ')}</span>
+                    <span>{BLOCK_NAMES[block.type]}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {block.type === 'LOOP_START' && (
                       <div className="flex items-center gap-1 bg-white/20 rounded-md p-1">
-                         <Label htmlFor={`iterations-${block.id}`} className="text-xs px-1">Times:</Label>
+                         <Label htmlFor={`iterations-${block.id}`} className="text-xs px-1">Kali:</Label>
                          <Input 
                             id={`iterations-${block.id}`}
                             type="number"
@@ -245,11 +264,11 @@ export default function CodeBlocksGame() {
             <div className="flex justify-between items-center">
               <Button onClick={runCode} disabled={isExecuting} className="gap-2 bg-accent text-accent-foreground hover:bg-accent/90">
                 <Play className="w-4 h-4" />
-                {isExecuting ? 'Running...' : 'Run Program'}
+                {isExecuting ? 'Menjalankan...' : 'Jalankan Program'}
               </Button>
               <Button onClick={resetToCurrentLevel} disabled={isExecuting} variant="outline" className="gap-2">
                 <RefreshCw className="w-4 h-4" />
-                Reset
+                Atur Ulang
               </Button>
             </div>
           </CardContent>
@@ -257,7 +276,7 @@ export default function CodeBlocksGame() {
 
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle>Execution</CardTitle>
+            <CardTitle>Eksekusi</CardTitle>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col gap-4">
             <div className="border rounded-lg p-2 aspect-square bg-muted/20">
@@ -284,7 +303,7 @@ export default function CodeBlocksGame() {
                     {message.type === 'success' && <Flag />}
                     {message.type === 'error' && <Bot />}
                     {message.type === 'hint' && <Lightbulb />}
-                    {message.type.charAt(0).toUpperCase() + message.type.slice(1)}
+                    {getMessageTitle(message.type)}
                   </AlertTitle>
                   <AlertDescription>{message.text}</AlertDescription>
                 </Alert>
@@ -292,7 +311,7 @@ export default function CodeBlocksGame() {
             </div>
             <Button onClick={handleGetHint} disabled={isHintLoading || isExecuting} className="w-full gap-2" variant="outline">
               <Lightbulb className="w-4 h-4" />
-              {isHintLoading ? 'Getting Hint...' : 'Get a Hint'}
+              {isHintLoading ? 'Mendapatkan Petunjuk...' : 'Dapatkan Petunjuk'}
             </Button>
           </CardContent>
         </Card>

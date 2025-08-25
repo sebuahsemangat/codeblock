@@ -8,6 +8,6 @@ export async function getHintAction(input: GetHintInput): Promise<string> {
     return result.hint;
   } catch (error) {
     console.error('Error getting hint:', error);
-    return 'Sorry, I could not fetch a hint right now. Please try again later.';
+    return 'Maaf, saya tidak dapat mengambil petunjuk saat ini. Silakan coba lagi nanti.';
   }
 }
