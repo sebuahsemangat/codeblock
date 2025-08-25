@@ -7,7 +7,7 @@ export const levels: Level[] = [
     description: 'Pandu bot ke kotak hijau. Gunakan blok "Maju" untuk mencapai tujuan.',
     gridSize: { width: 5, height: 1 },
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
-    goal: { x: 2, y: 0 },
+    goal: { x: 4, y: 0 },
     availableBlocks: ['MOVE_FORWARD'],
     library: [
       {
@@ -48,11 +48,12 @@ export const levels: Level[] = [
   },
   {
     id: 4,
-    name: 'Zigzag',
-    description: 'Navigasi pola zigzag sederhana. Gabungkan belokan dan gerakan untuk mencapai tujuan.',
+    name: 'Zigzag dengan Rintangan',
+    description: 'Navigasi pola zigzag sederhana. Gabungkan belokan dan gerakan untuk mencapai tujuan, tapi hindari rintangan!',
     gridSize: { width: 4, height: 3 },
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 0, y: 2 },
+    obstacles: [{ x: 1, y: 1 }],
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT'],
     library: [
       {
@@ -83,15 +84,16 @@ export const levels: Level[] = [
   {
     id: 6,
     name: 'Lintasan Rintangan',
-    description: 'Navigasi di sekitar ruang kosong untuk mencapai tujuan.',
+    description: 'Navigasi di sekitar rintangan untuk mencapai tujuan.',
     gridSize: { width: 5, height: 5 },
     start: { pos: { x: 0, y: 2 }, dir: 'RIGHT' },
     goal: { x: 4, y: 2 },
+    obstacles: [{ x: 2, y: 1 }, { x: 2, y: 2 }, { x: 2, y: 3 }],
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT'],
     library: [
       {
         title: 'Perencanaan yang cermat',
-        code: 'Rencanakan gerakan Anda untuk menghindari keluar batas. Tidak ada jalan di tengah.'
+        code: 'Rencanakan gerakan Anda untuk menghindari rintangan dan keluar batas.'
       }
     ]
   },
@@ -113,10 +115,15 @@ export const levels: Level[] = [
   {
     id: 8,
     name: 'Labirin',
-    description: 'Labirin sederhana untuk menguji keterampilan mencari jalan Anda.',
+    description: 'Labirin sederhana untuk menguji keterampilan mencari jalan Anda. Hindari jalan buntu!',
     gridSize: { width: 7, height: 7 },
     start: { pos: { x: 1, y: 1 }, dir: 'RIGHT' },
     goal: { x: 5, y: 5 },
+    obstacles: [
+        {x: 0, y: 3}, {x: 1, y: 3}, {x: 2, y: 3}, {x: 3, y: 3},
+        {x: 3, y: 1}, {x: 3, y: 2},
+        {x: 5, y: 0}, {x: 5, y: 1}, {x: 5, y: 2}, {x: 5, y: 3}, {x: 5, y: 4},
+    ],
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT'],
     library: [
        {
@@ -143,15 +150,22 @@ export const levels: Level[] = [
   {
     id: 10,
     name: 'Tantangan Terakhir',
-    description: 'Gabungkan semua yang telah Anda pelajari untuk menyelesaikan teka-teki terakhir ini.',
+    description: 'Gabungkan semua yang telah Anda pelajari untuk menyelesaikan teka-teki terakhir yang rumit ini.',
     gridSize: { width: 8, height: 8 },
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 7, y: 7 },
+    obstacles: [
+      { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 2 },
+      { x: 3, y: 1 }, { x: 3, y: 2 }, { x: 3, y: 3 }, { x: 3, y: 4 }, { x: 3, y: 5 },
+      { x: 5, y: 3 }, { x: 5, y: 4 }, { x: 5, y: 5 }, { x: 5, y: 6 }, { x: 5, y: 7 },
+      { x: 0, y: 5 }, { x: 1, y: 5 }, { x: 2, y: 5 },
+      { x: 6, y: 2 }, { x: 7, y: 2 },
+    ],
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT', 'LOOP_START', 'LOOP_END'],
     library: [
        {
         title: 'Programmer Ahli',
-        code: 'Gunakan loop dan logika kondisional untuk membuat solusi yang paling efisien.'
+        code: 'Gunakan loop dan perencanaan yang cermat untuk membuat solusi yang paling efisien.'
       }
     ]
   }

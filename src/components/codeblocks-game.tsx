@@ -16,6 +16,7 @@ import {
   Blocks,
   Play,
   RefreshCw,
+  XSquare,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -64,6 +65,7 @@ const BLOCK_NAMES: Record<BlockType, string> = {
 
 export default function CodeBlocksGame() {
   const [levelIndex, setLevelIndex] = useState(0);
+  const [maxUnlockedLevel, setMaxUnlockedLevel] = useState(0);
   const [userCode, setUserCode] = useState<CodeBlock[]>([]);
   const [executionPath, setExecutionPath] = useState<Position[]>([]);
   const [botPosition, setBotPosition] = useState<Position>({ x: -1, y: -1 });
@@ -74,6 +76,13 @@ export default function CodeBlocksGame() {
   const { toast } = useToast();
 
   const currentLevel = useMemo(() => levels[levelIndex], [levelIndex]);
+  
+  useEffect(() => {
+    const savedMaxLevel = localStorage.getItem('codeblocks_max_level');
+    if (savedMaxLevel) {
+      setMaxUnlockedLevel(parseInt(savedMaxLevel, 10));
+    }
+  }, []);
 
   const resetToCurrentLevel = useCallback(() => {
     const savedState = localStorage.getItem(`codeblocks_level_${currentLevel.id}`);
@@ -85,6 +94,7 @@ export default function CodeBlocksGame() {
     setExecutionPath([]);
     setBotPosition(currentLevel.start.pos);
     setMessage(null);
+    setPreviousHints([]);
     setIsExecuting(false);
   }, [currentLevel]);
   
@@ -111,6 +121,17 @@ export default function CodeBlocksGame() {
   const updateBlockIterations = (id: string, iterations: number) => {
     setUserCode(userCode.map(block => block.id === id ? {...block, iterations: Math.max(1, iterations)} : block));
   }
+  
+  const goToNextLevel = () => {
+    if (levelIndex < levels.length - 1) {
+      const nextLevelIndex = levelIndex + 1;
+      setLevelIndex(nextLevelIndex);
+      if (nextLevelIndex > maxUnlockedLevel) {
+        setMaxUnlockedLevel(nextLevelIndex);
+        localStorage.setItem('codeblocks_max_level', String(nextLevelIndex));
+      }
+    }
+  }
 
   const runCode = () => {
     setIsExecuting(true);
@@ -129,10 +150,13 @@ export default function CodeBlocksGame() {
         if (result.success) {
           setMessage({ type: 'success', text: 'Level Selesai! Kerja bagus!' });
           toast({
-            title: "Sukses!",
+            title: "Sukses! Lanjut ke level berikutnya...",
             description: "Anda telah menyelesaikan level.",
             variant: "default",
-          })
+          });
+          setTimeout(() => {
+            goToNextLevel();
+          }, 2000);
         } else {
           setMessage({ type: 'error', text: result.error || 'Terjadi kesalahan.' });
         }
@@ -154,6 +178,19 @@ export default function CodeBlocksGame() {
       setIsHintLoading(false);
     });
   };
+  
+  const handleLevelChange = (indexStr: string) => {
+    const index = Number(indexStr);
+    if (index <= maxUnlockedLevel) {
+      setLevelIndex(index);
+    } else {
+       toast({
+         title: "Level Terkunci",
+         description: "Selesaikan level sebelumnya untuk membuka level ini.",
+         variant: "destructive",
+       });
+    }
+  };
 
   const getMessageTitle = (type: 'success' | 'error' | 'hint') => {
     switch (type) {
@@ -173,20 +210,25 @@ export default function CodeBlocksGame() {
           <CodeblocksLogo />
           <h1 className="text-2xl font-bold text-primary">CodeBlocks</h1>
         </div>
-        <div className="flex items-center gap-4">
-          <span className="font-semibold">{currentLevel.name}</span>
-          <Select value={String(levelIndex)} onValueChange={(v) => setLevelIndex(Number(v))}>
-            <SelectTrigger className="w-[180px]">
+        <div className="flex items-center gap-2">
+           <Button onClick={() => setLevelIndex(Math.max(0, levelIndex - 1))} disabled={levelIndex === 0} variant="outline" size="icon">
+              <ChevronLeft className="w-4 h-4" />
+           </Button>
+          <Select value={String(levelIndex)} onValueChange={handleLevelChange}>
+            <SelectTrigger className="w-auto md:w-[240px]">
               <SelectValue placeholder="Pilih Level" />
             </SelectTrigger>
             <SelectContent>
               {levels.map((level, index) => (
-                <SelectItem key={level.id} value={String(index)}>
-                  Level {level.id}: {level.name}
+                <SelectItem key={level.id} value={String(index)} disabled={index > maxUnlockedLevel}>
+                  Level {level.id}: {level.name} {index > maxUnlockedLevel ? ' (Terkunci)' : ''}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+           <Button onClick={() => goToNextLevel()} disabled={levelIndex >= maxUnlockedLevel || levelIndex === levels.length - 1} variant="outline" size="icon">
+              <ChevronRight className="w-4 h-4" />
+           </Button>
         </div>
       </header>
 
@@ -286,11 +328,13 @@ export default function CodeBlocksGame() {
                       const y = Math.floor(i / currentLevel.gridSize.width);
                       const isBot = botPosition.x === x && botPosition.y === y;
                       const isGoal = currentLevel.goal.x === x && currentLevel.goal.y === y;
+                      const isObstacle = currentLevel.obstacles?.some(o => o.x === x && o.y === y);
                       const isPath = executionPath.some(p => p.x === x && p.y === y);
                       return (
                           <div key={i} className={`border border-border/50 flex items-center justify-center ${isPath ? 'bg-primary/20' : ''}`}>
                               {isBot && <Bot className="w-6 h-6 text-primary z-10" />}
-                              {isGoal && <Flag className="w-6 h-6 text-accent" />}
+                              {isGoal && !isBot && <Flag className="w-6 h-6 text-accent" />}
+                              {isObstacle && <XSquare className="w-6 h-6 text-destructive" />}
                           </div>
                       )
                   })}

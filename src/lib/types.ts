@@ -30,6 +30,7 @@ export interface Level {
   gridSize: { width: number; height: number };
   start: CharacterState;
   goal: Position;
+  obstacles?: Position[];
   availableBlocks: BlockType[];
   library: {
     title: string;

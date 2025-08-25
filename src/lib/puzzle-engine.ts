@@ -23,6 +23,12 @@ export function executeCode(
     ) {
       throw new Error("Bot keluar dari batas!");
     }
+
+    if (level.obstacles?.some(o => o.x === newPos.x && o.y === newPos.y)) {
+      path.push(newPos);
+      throw new Error("Bot menabrak rintangan!");
+    }
+    
     state.pos = newPos;
     path.push(newPos);
   };
