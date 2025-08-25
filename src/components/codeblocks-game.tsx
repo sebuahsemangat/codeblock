@@ -48,11 +48,11 @@ const BLOCK_ICONS: Record<BlockType, React.ElementType> = {
 };
 
 const BLOCK_COLORS: Record<BlockType, string> = {
-  MOVE_FORWARD: 'bg-blue-500 hover:bg-blue-600',
-  TURN_LEFT: 'bg-yellow-500 hover:bg-yellow-600',
-  TURN_RIGHT: 'bg-yellow-500 hover:bg-yellow-600',
-  LOOP_START: 'bg-purple-500 hover:bg-purple-600',
-  LOOP_END: 'bg-purple-500 hover:bg-purple-600',
+  MOVE_FORWARD: 'bg-teal-500 hover:bg-teal-600',
+  TURN_LEFT: 'bg-amber-500 hover:bg-amber-600',
+  TURN_RIGHT: 'bg-amber-500 hover:bg-amber-600',
+  LOOP_START: 'bg-fuchsia-600 hover:bg-fuchsia-700',
+  LOOP_END: 'bg-fuchsia-600 hover:bg-fuchsia-700',
 };
 
 const BLOCK_NAMES: Record<BlockType, string> = {
