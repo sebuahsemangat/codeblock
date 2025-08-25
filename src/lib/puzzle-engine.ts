@@ -1,0 +1,97 @@
+import type { CodeBlock, Level, CharacterState, ExecutionResult } from './types';
+
+export function executeCode(
+  blocks: CodeBlock[],
+  level: Level
+): ExecutionResult {
+  let state: CharacterState = { ...level.start };
+  const path: CharacterState['pos'][] = [state.pos];
+  let error: string | null = null;
+
+  const moveForward = () => {
+    let newPos = { ...state.pos };
+    if (state.dir === 'UP') newPos.y -= 1;
+    if (state.dir === 'DOWN') newPos.y += 1;
+    if (state.dir === 'LEFT') newPos.x -= 1;
+    if (state.dir === 'RIGHT') newPos.x += 1;
+    
+    if (
+      newPos.x < 0 ||
+      newPos.x >= level.gridSize.width ||
+      newPos.y < 0 ||
+      newPos.y >= level.gridSize.height
+    ) {
+      throw new Error("The bot went out of bounds!");
+    }
+    state.pos = newPos;
+    path.push(newPos);
+  };
+
+  const turnLeft = () => {
+    const dirMap = { UP: 'LEFT', LEFT: 'DOWN', DOWN: 'RIGHT', RIGHT: 'UP' };
+    state.dir = dirMap[state.dir] as CharacterState['dir'];
+  };
+
+  const turnRight = () => {
+    const dirMap = { UP: 'RIGHT', RIGHT: 'DOWN', DOWN: 'LEFT', LEFT: 'UP' };
+    state.dir = dirMap[state.dir] as CharacterState['dir'];
+  };
+
+  const processBlock = (block: CodeBlock) => {
+    switch (block.type) {
+      case 'MOVE_FORWARD':
+        moveForward();
+        break;
+      case 'TURN_LEFT':
+        turnLeft();
+        break;
+      case 'TURN_RIGHT':
+        turnRight();
+        break;
+    }
+  };
+
+  try {
+    for (let i = 0; i < blocks.length; i++) {
+      const block = blocks[i];
+      if (block.type === 'LOOP_START') {
+        const loopStartIndex = i;
+        let loopEndIndex = -1;
+        let nestedLevel = 0;
+        for (let j = i + 1; j < blocks.length; j++) {
+            if (blocks[j].type === 'LOOP_START') nestedLevel++;
+            if (blocks[j].type === 'LOOP_END') {
+                if (nestedLevel === 0) {
+                    loopEndIndex = j;
+                    break;
+                }
+                nestedLevel--;
+            }
+        }
+
+        if (loopEndIndex === -1) {
+          throw new Error('Mismatched loop blocks. Every "Loop Start" needs a "Loop End".');
+        }
+
+        const loopBody = blocks.slice(loopStartIndex + 1, loopEndIndex);
+        const iterations = block.iterations || 1;
+        for (let k = 0; k < iterations; k++) {
+          loopBody.forEach(processBlock);
+        }
+        i = loopEndIndex;
+      } else {
+        processBlock(block);
+      }
+    }
+  } catch (e: any) {
+    error = e.message;
+  }
+
+  const success = !error && state.pos.x === level.goal.x && state.pos.y === level.goal.y;
+  
+  if (!error && !success) {
+      error = "The bot didn't reach the goal. Check your logic and try again.";
+  }
+
+  return { path, finalState: state, success, error };
+}

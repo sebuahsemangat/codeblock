@@ -1,0 +1,302 @@
+'use client';
+
+import React, { useState, useEffect, useMemo, useCallback, startTransition } from 'react';
+import {
+  ArrowRight,
+  RotateCcw,
+  RotateCw,
+  Repeat,
+  Trash2,
+  Lightbulb,
+  Bot,
+  Flag,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+  Blocks,
+  Play,
+  RefreshCw,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { levels } from '@/lib/levels';
+import type { CodeBlock, Level, BlockType, Position } from '@/lib/types';
+import { executeCode } from '@/lib/puzzle-engine';
+import { getHintAction } from '@/app/actions';
+import { CodeblocksLogo } from './codeblocks-logo';
+import { Separator } from './ui/separator';
+
+const BLOCK_ICONS: Record<BlockType, React.ElementType> = {
+  MOVE_FORWARD: ArrowRight,
+  TURN_LEFT: RotateCcw,
+  TURN_RIGHT: RotateCw,
+  LOOP_START: Repeat,
+  LOOP_END: Repeat,
+};
+
+const BLOCK_COLORS: Record<BlockType, string> = {
+  MOVE_FORWARD: 'bg-blue-500 hover:bg-blue-600',
+  TURN_LEFT: 'bg-yellow-500 hover:bg-yellow-600',
+  TURN_RIGHT: 'bg-yellow-500 hover:bg-yellow-600',
+  LOOP_START: 'bg-purple-500 hover:bg-purple-600',
+  LOOP_END: 'bg-purple-500 hover:bg-purple-600',
+};
+
+export default function CodeBlocksGame() {
+  const [levelIndex, setLevelIndex] = useState(0);
+  const [userCode, setUserCode] = useState<CodeBlock[]>([]);
+  const [executionPath, setExecutionPath] = useState<Position[]>([]);
+  const [botPosition, setBotPosition] = useState<Position>({ x: -1, y: -1 });
+  const [message, setMessage] = useState<{ type: 'success' | 'error' | 'hint'; text: string } | null>(null);
+  const [isExecuting, setIsExecuting] = useState(false);
+  const [isHintLoading, setIsHintLoading] = useState(false);
+  const [previousHints, setPreviousHints] = useState<string[]>([]);
+  const { toast } = useToast();
+
+  const currentLevel = useMemo(() => levels[levelIndex], [levelIndex]);
+
+  const resetToCurrentLevel = useCallback(() => {
+    const savedState = localStorage.getItem(`codeblocks_level_${currentLevel.id}`);
+    if (savedState) {
+      setUserCode(JSON.parse(savedState));
+    } else {
+      setUserCode([]);
+    }
+    setExecutionPath([]);
+    setBotPosition(currentLevel.start.pos);
+    setMessage(null);
+    setIsExecuting(false);
+  }, [currentLevel]);
+  
+  useEffect(() => {
+    resetToCurrentLevel();
+  }, [currentLevel, resetToCurrentLevel]);
+
+  useEffect(() => {
+    localStorage.setItem(`codeblocks_level_${currentLevel.id}`, JSON.stringify(userCode));
+  }, [userCode, currentLevel.id]);
+  
+  const addBlock = (type: BlockType) => {
+    const newBlock: CodeBlock = { id: crypto.randomUUID(), type };
+    if (type === 'LOOP_START') {
+      newBlock.iterations = 3;
+    }
+    setUserCode([...userCode, newBlock]);
+  };
+
+  const removeBlock = (id: string) => {
+    setUserCode(userCode.filter((block) => block.id !== id));
+  };
+
+  const updateBlockIterations = (id: string, iterations: number) => {
+    setUserCode(userCode.map(block => block.id === id ? {...block, iterations: Math.max(1, iterations)} : block));
+  }
+
+  const runCode = () => {
+    setIsExecuting(true);
+    setMessage(null);
+    const result = executeCode(userCode, currentLevel);
+    setExecutionPath(result.path);
+
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < result.path.length) {
+        setBotPosition(result.path[i]);
+        i++;
+      } else {
+        clearInterval(interval);
+        setIsExecuting(false);
+        if (result.success) {
+          setMessage({ type: 'success', text: 'Level Complete! Well done!' });
+          toast({
+            title: "Success!",
+            description: "You've completed the level.",
+            variant: "default",
+          })
+        } else {
+          setMessage({ type: 'error', text: result.error || 'Something went wrong.' });
+        }
+      }
+    }, 200);
+  };
+  
+  const handleGetHint = async () => {
+    setIsHintLoading(true);
+    setMessage(null);
+    const puzzleState = JSON.stringify(userCode.map(b => b.type));
+    const errorMessages = message?.type === 'error' ? [message.text] : [];
+
+    const hint = await getHintAction({ puzzleState, errorMessages, previousHints });
+    
+    startTransition(() => {
+      setMessage({ type: 'hint', text: hint });
+      setPreviousHints(prev => [...prev, hint]);
+      setIsHintLoading(false);
+    });
+  };
+
+  return (
+    <div className="flex flex-col h-screen bg-background text-foreground p-4 gap-4">
+      <header className="flex items-center justify-between bg-card p-2 rounded-lg border">
+        <div className="flex items-center gap-3">
+          <CodeblocksLogo />
+          <h1 className="text-2xl font-bold text-primary">CodeBlocks</h1>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="font-semibold">{currentLevel.name}</span>
+          <Select value={String(levelIndex)} onValueChange={(v) => setLevelIndex(Number(v))}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Select Level" />
+            </SelectTrigger>
+            <SelectContent>
+              {levels.map((level, index) => (
+                <SelectItem key={level.id} value={String(index)}>
+                  Level {level.id}: {level.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </header>
+
+      <main className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 min-h-0">
+        <Card className="flex flex-col">
+          <CardHeader>
+            <CardTitle>Toolbox</CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1">
+            <Tabs defaultValue="blocks">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="blocks"><Blocks className="w-4 h-4 mr-2"/>Blocks</TabsTrigger>
+                <TabsTrigger value="library"><BookOpen className="w-4 h-4 mr-2"/>Library</TabsTrigger>
+              </TabsList>
+              <TabsContent value="blocks" className="mt-4">
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Click a block to add it to your program.</p>
+                  {currentLevel.availableBlocks.map((type) => (
+                    <Button
+                      key={type}
+                      onClick={() => addBlock(type)}
+                      className={`w-full justify-start gap-2 text-white ${BLOCK_COLORS[type]}`}
+                    >
+                      {React.createElement(BLOCK_ICONS[type], { className: 'w-4 h-4' })}
+                      {type.replace(/_/g, ' ')}
+                    </Button>
+                  ))}
+                </div>
+              </TabsContent>
+              <TabsContent value="library" className="mt-4 space-y-4">
+                 {currentLevel.library.map((item, idx) => (
+                   <div key={idx}>
+                     <h4 className="font-semibold">{item.title}</h4>
+                     <p className="text-sm text-muted-foreground font-mono bg-muted p-2 rounded-md">{item.code}</p>
+                   </div>
+                 ))}
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+
+        <Card className="flex flex-col">
+          <CardHeader>
+            <CardTitle>Workspace</CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1 flex flex-col gap-4">
+            <div className="flex-1 border rounded-lg p-2 space-y-2 overflow-y-auto min-h-[200px] bg-muted/20">
+              {userCode.length === 0 && <p className="text-center text-muted-foreground p-8">Add blocks from the toolbox to start</p>}
+              {userCode.map((block, index) => (
+                <div key={block.id} className={`flex items-center justify-between p-2 rounded-md text-white ${BLOCK_COLORS[block.type]}`}>
+                  <div className="flex items-center gap-2">
+                    {React.createElement(BLOCK_ICONS[block.type], { className: 'w-4 h-4' })}
+                    <span>{block.type.replace(/_/g, ' ')}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {block.type === 'LOOP_START' && (
+                      <div className="flex items-center gap-1 bg-white/20 rounded-md p-1">
+                         <Label htmlFor={`iterations-${block.id}`} className="text-xs px-1">Times:</Label>
+                         <Input 
+                            id={`iterations-${block.id}`}
+                            type="number"
+                            value={block.iterations}
+                            onChange={(e) => updateBlockIterations(block.id, parseInt(e.target.value))}
+                            className="w-12 h-6 text-black"
+                         />
+                      </div>
+                    )}
+                    <Button variant="ghost" size="icon" className="h-6 w-6 text-white hover:bg-white/20" onClick={() => removeBlock(block.id)}>
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-between items-center">
+              <Button onClick={runCode} disabled={isExecuting} className="gap-2 bg-accent text-accent-foreground hover:bg-accent/90">
+                <Play className="w-4 h-4" />
+                {isExecuting ? 'Running...' : 'Run Program'}
+              </Button>
+              <Button onClick={resetToCurrentLevel} disabled={isExecuting} variant="outline" className="gap-2">
+                <RefreshCw className="w-4 h-4" />
+                Reset
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="flex flex-col">
+          <CardHeader>
+            <CardTitle>Execution</CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1 flex flex-col gap-4">
+            <div className="border rounded-lg p-2 aspect-square bg-muted/20">
+               <div className="grid h-full w-full" style={{gridTemplateColumns: `repeat(${currentLevel.gridSize.width}, 1fr)`, gridTemplateRows: `repeat(${currentLevel.gridSize.height}, 1fr)`}}>
+                  {Array.from({length: currentLevel.gridSize.width * currentLevel.gridSize.height}).map((_, i) => {
+                      const x = i % currentLevel.gridSize.width;
+                      const y = Math.floor(i / currentLevel.gridSize.width);
+                      const isBot = botPosition.x === x && botPosition.y === y;
+                      const isGoal = currentLevel.goal.x === x && currentLevel.goal.y === y;
+                      const isPath = executionPath.some(p => p.x === x && p.y === y);
+                      return (
+                          <div key={i} className={`border border-border/50 flex items-center justify-center ${isPath ? 'bg-primary/20' : ''}`}>
+                              {isBot && <Bot className="w-6 h-6 text-primary z-10" />}
+                              {isGoal && <Flag className="w-6 h-6 text-accent" />}
+                          </div>
+                      )
+                  })}
+               </div>
+            </div>
+            <div className="flex-1">
+              {message && (
+                <Alert variant={message.type === 'error' ? 'destructive' : 'default'} className={message.type === 'hint' ? 'border-primary' : ''}>
+                  <AlertTitle className="flex items-center gap-2">
+                    {message.type === 'success' && <Flag />}
+                    {message.type === 'error' && <Bot />}
+                    {message.type === 'hint' && <Lightbulb />}
+                    {message.type.charAt(0).toUpperCase() + message.type.slice(1)}
+                  </AlertTitle>
+                  <AlertDescription>{message.text}</AlertDescription>
+                </Alert>
+              )}
+            </div>
+            <Button onClick={handleGetHint} disabled={isHintLoading || isExecuting} className="w-full gap-2" variant="outline">
+              <Lightbulb className="w-4 h-4" />
+              {isHintLoading ? 'Getting Hint...' : 'Get a Hint'}
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}
