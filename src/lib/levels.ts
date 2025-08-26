@@ -106,7 +106,7 @@ export const levels: Level[] = [
   {
     id: 7,
     name: 'Tangga Berulang',
-    description: 'Gunakan loop untuk membuat pola tangga.',
+    description: 'Gunakan loop untuk membuat pola tangga. Kunci untuk level ini adalah menemukan urutan blok yang benar untuk membuat satu "anak tangga", lalu ulangi menggunakan loop.',
     gridSize: { width: 6, height: 6 },
     start: { pos: { x: 0, y: 5 }, dir: 'UP' },
     goal: { x: 5, y: 0 },
@@ -114,10 +114,10 @@ export const levels: Level[] = [
     library: [
        {
         title: 'Loop Kompleks',
-        code: 'Urutan gerakan dan belokan di dalam loop dapat membuat jalur yang kompleks.'
+        code: 'Urutan gerakan dan belokan di dalam loop dapat membuat jalur yang kompleks. Pola untuk satu anak tangga adalah: Maju, Belok Kanan, Maju, Belok Kiri.'
       }
     ],
-    optimalSteps: 5, // LOOP, FWD, RIGHT, FWD, LEFT, LOOP_END (iterasi 5x)
+    optimalSteps: 6, // LOOP_START, FWD, RIGHT, FWD, LEFT, LOOP_END (iterasi 5x)
   },
   {
     id: 8,
@@ -169,10 +169,17 @@ export const levels: Level[] = [
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 7, y: 7 },
     obstacles: [
-      { x: 1, y: 1 }, { x: 1, y: 2 }, { x: 1, y: 3 }, { x: 1, y: 4 }, { x: 1, y: 5 },
-      { x: 3, y: 0 }, { x: 3, y: 1 }, { x: 3, y: 2 }, { x: 3, y: 3 }, { x: 3, y: 4 },
-      { x: 5, y: 3 }, { x: 5, y: 4 }, { x: 5, y: 5 }, { x: 5, y: 6 }, { x: 5, y: 7 },
-      { x: 0, y: 3 }, { x: 2, y: 6 }, { x: 4, y: 1 }, { x: 6, y: 2 }
+      // Jalur yang benar: (0,0)->(0,2)->(2,2)->(2,5)->(4,5)->(4,7)->(7,7)
+      // Dinding Horizontal
+      {x: 0, y: 1}, {x: 1, y: 1}, {x: 2, y: 1}, {x: 3, y: 1}, {x: 4, y: 1}, {x: 5, y: 1}, {x: 6, y: 1}, {x: 7, y: 1},
+      {x: 0, y: 4}, {x: 1, y: 4}, {x: 2, y: 4}, {x: 3, y: 4}, {x: 4, y: 4}, {x: 5, y: 4}, {x: 6, y: 4},
+      {x: 0, y: 6}, {x: 1, y: 6}, {x: 2, y: 6}, {x: 3, y: 6},
+      
+      // Dinding Vertikal
+      {x: 1, y: 2}, {x: 1, y: 3},
+      {x: 3, y: 2}, {x: 3, y: 3},
+      {x: 5, y: 0}, {x: 5, y: 2}, {x: 5, y: 3}, {x: 5, y: 5}, {x: 5, y: 6},
+      {x: 7, y: 0}, {x: 7, y: 2}, {x: 7, y: 3}, {x: 7, y: 4}, {x: 7, y: 5}, {x: 7, y: 6}
     ],
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT', 'LOOP_START', 'LOOP_END'],
     library: [
