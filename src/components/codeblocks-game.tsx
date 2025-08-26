@@ -304,7 +304,7 @@ export default function CodeBlocksGame() {
                             type="number"
                             value={block.iterations}
                             onChange={(e) => updateBlockIterations(block.id, parseInt(e.target.value))}
-                            className="w-12 h-6 text-black"
+                            className="w-12 h-6"
                          />
                       </div>
                     )}
