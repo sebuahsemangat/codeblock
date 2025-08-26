@@ -17,6 +17,7 @@ import {
   Play,
   RefreshCw,
   XSquare,
+  Trophy,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -69,7 +70,7 @@ export default function CodeBlocksGame() {
   const [userCode, setUserCode] = useState<CodeBlock[]>([]);
   const [executionPath, setExecutionPath] = useState<Position[]>([]);
   const [botPosition, setBotPosition] = useState<Position>({ x: -1, y: -1 });
-  const [message, setMessage] = useState<{ type: 'success' | 'error' | 'hint'; text: string } | null>(null);
+  const [message, setMessage] = useState<{ type: 'success' | 'error' | 'hint'; text: string; score?: number } | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
   const [isHintLoading, setIsHintLoading] = useState(false);
   const [previousHints, setPreviousHints] = useState<string[]>([]);
@@ -148,15 +149,21 @@ export default function CodeBlocksGame() {
         clearInterval(interval);
         setIsExecuting(false);
         if (result.success) {
-          setMessage({ type: 'success', text: 'Level Selesai! Kerja bagus!' });
+          const { optimalSteps } = currentLevel;
+          const userSteps = result.steps;
+          // Skor 100 jika langkah pengguna <= optimal.
+          // Skor berkurang saat langkah pengguna meningkat. Penalti 10 poin per langkah ekstra.
+          // Skor minimal 10 jika level diselesaikan.
+          const score = Math.max(10, 100 - (userSteps - optimalSteps) * 10);
+          setMessage({ type: 'success', text: `Level Selesai! Kerja bagus!`, score });
           toast({
             title: "Sukses! Lanjut ke level berikutnya...",
-            description: "Anda telah menyelesaikan level.",
+            description: `Skor Anda: ${score}`,
             variant: "default",
           });
           setTimeout(() => {
             goToNextLevel();
-          }, 2000);
+          }, 3000);
         } else {
           setMessage({ type: 'error', text: result.error || 'Terjadi kesalahan.' });
         }
@@ -265,6 +272,11 @@ export default function CodeBlocksGame() {
                      <p className="text-sm text-muted-foreground font-mono bg-muted p-2 rounded-md">{item.code}</p>
                    </div>
                  ))}
+                 <Separator />
+                 <div>
+                    <h4 className="font-semibold">Langkah Optimal</h4>
+                    <p className="text-sm text-muted-foreground">Selesaikan level ini dalam <span className="font-bold text-primary">{currentLevel.optimalSteps}</span> langkah untuk skor maksimal!</p>
+                 </div>
               </TabsContent>
             </Tabs>
           </CardContent>
@@ -342,14 +354,19 @@ export default function CodeBlocksGame() {
             </div>
             <div className="flex-1">
               {message && (
-                <Alert variant={message.type === 'error' ? 'destructive' : 'default'} className={message.type === 'hint' ? 'border-primary' : ''}>
+                <Alert variant={message.type === 'error' ? 'destructive' : 'default'} className={message.type === 'hint' ? 'border-primary' : (message.type === 'success' ? 'border-accent' : '')}>
                   <AlertTitle className="flex items-center gap-2">
-                    {message.type === 'success' && <Flag />}
+                    {message.type === 'success' && <Trophy />}
                     {message.type === 'error' && <Bot />}
                     {message.type === 'hint' && <Lightbulb />}
                     {getMessageTitle(message.type)}
                   </AlertTitle>
-                  <AlertDescription>{message.text}</AlertDescription>
+                  <AlertDescription>
+                    {message.text}
+                    {message.score !== undefined && (
+                      <div className="font-bold text-lg mt-2">Skor Anda: {message.score}</div>
+                    )}
+                  </AlertDescription>
                 </Alert>
               )}
             </div>

@@ -14,7 +14,8 @@ export const levels: Level[] = [
         title: 'Maju',
         code: 'Bot bergerak satu langkah ke arah yang dihadapinya.'
       }
-    ]
+    ],
+    optimalSteps: 4,
   },
   {
     id: 2,
@@ -29,7 +30,8 @@ export const levels: Level[] = [
         title: 'Belok Kiri / Kanan',
         code: 'Bot berputar 90 derajat di tempat tanpa bergerak.'
       }
-    ]
+    ],
+    optimalSteps: 6,
   },
   {
     id: 3,
@@ -44,7 +46,8 @@ export const levels: Level[] = [
         title: 'Loop',
         code: 'Tempatkan blok di antara "Mulai Loop" dan "Akhiri Loop" untuk mengulanginya. Atur jumlah pengulangan pada blok "Mulai Loop".'
       }
-    ]
+    ],
+    optimalSteps: 3, // LOOP_START, MOVE_FORWARD, LOOP_END
   },
   {
     id: 4,
@@ -64,7 +67,8 @@ export const levels: Level[] = [
         title: 'Belok Kiri / Kanan',
         code: 'Bot berputar 90 derajat di tempat tanpa bergerak.'
       }
-    ]
+    ],
+    optimalSteps: 8,
   },
   {
     id: 5,
@@ -79,7 +83,8 @@ export const levels: Level[] = [
         title: 'Loop',
         code: 'Gabungkan loop dengan belokan untuk membuat pola geometris.'
       }
-    ]
+    ],
+    optimalSteps: 4, // LOOP_START, MOVE_FORWARD, TURN_RIGHT, LOOP_END (iterasi 4x)
   },
   {
     id: 6,
@@ -95,7 +100,8 @@ export const levels: Level[] = [
         title: 'Perencanaan yang cermat',
         code: 'Rencanakan gerakan Anda untuk menghindari rintangan dan keluar batas.'
       }
-    ]
+    ],
+    optimalSteps: 8,
   },
   {
     id: 7,
@@ -110,7 +116,8 @@ export const levels: Level[] = [
         title: 'Loop Kompleks',
         code: 'Urutan gerakan dan belokan di dalam loop dapat membuat jalur yang kompleks.'
       }
-    ]
+    ],
+    optimalSteps: 5, // LOOP, FWD, RIGHT, FWD, LEFT, LOOP_END (iterasi 5x)
   },
   {
     id: 8,
@@ -130,7 +137,8 @@ export const levels: Level[] = [
         title: 'Memecahkan Labirin',
         code: 'Ikuti jalan dengan hati-hati. Tidak semua rute menuju tujuan.'
       }
-    ]
+    ],
+    optimalSteps: 12,
   },
   {
     id: 9,
@@ -139,13 +147,19 @@ export const levels: Level[] = [
     gridSize: { width: 8, height: 5 },
     start: { pos: { x: 0, y: 2 }, dir: 'RIGHT' },
     goal: { x: 7, y: 2 },
+    obstacles: [
+      { x: 1, y: 1 }, { x: 1, y: 3 },
+      { x: 3, y: 1 }, { x: 3, y: 3 },
+      { x: 5, y: 1 }, { x: 5, y: 3 },
+    ],
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT', 'LOOP_START', 'LOOP_END'],
     library: [
        {
         title: 'Pengenalan Pola',
         code: 'Identifikasi bagian labirin yang berulang dan ulangi bagian tersebut.'
       }
-    ]
+    ],
+    optimalSteps: 7,
   },
   {
     id: 10,
@@ -155,11 +169,11 @@ export const levels: Level[] = [
     start: { pos: { x: 0, y: 0 }, dir: 'RIGHT' },
     goal: { x: 7, y: 7 },
     obstacles: [
-      { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 2 },
+      { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 2 }, { x: 1, y: 3 }, { x: 1, y: 4 },
       { x: 3, y: 1 }, { x: 3, y: 2 }, { x: 3, y: 3 }, { x: 3, y: 4 }, { x: 3, y: 5 },
       { x: 5, y: 3 }, { x: 5, y: 4 }, { x: 5, y: 5 }, { x: 5, y: 6 }, { x: 5, y: 7 },
-      { x: 0, y: 5 }, { x: 1, y: 5 }, { x: 2, y: 5 },
-      { x: 6, y: 2 }, { x: 7, y: 2 },
+      { x: 0, y: 5 }, { x: 2, y: 5 }, { x: 4, y: 5 },
+      { x: 6, y: 0 }, { x: 6, y: 1 }, { x: 6, y: 2 },
     ],
     availableBlocks: ['MOVE_FORWARD', 'TURN_LEFT', 'TURN_RIGHT', 'LOOP_START', 'LOOP_END'],
     library: [
@@ -167,6 +181,7 @@ export const levels: Level[] = [
         title: 'Programmer Ahli',
         code: 'Gunakan loop dan perencanaan yang cermat untuk membuat solusi yang paling efisien.'
       }
-    ]
+    ],
+    optimalSteps: 22
   }
 ];

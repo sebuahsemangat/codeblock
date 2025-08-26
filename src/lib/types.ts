@@ -36,6 +36,7 @@ export interface Level {
     title: string;
     code: string;
   }[];
+  optimalSteps: number;
 }
 
 export interface ExecutionResult {
@@ -43,4 +44,5 @@ export interface ExecutionResult {
   finalState: CharacterState;
   success: boolean;
   error: string | null;
+  steps: number;
 }

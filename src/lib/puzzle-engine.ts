@@ -7,6 +7,7 @@ export function executeCode(
   let state: CharacterState = { ...level.start };
   const path: CharacterState['pos'][] = [state.pos];
   let error: string | null = null;
+  let steps = 0;
 
   const moveForward = () => {
     let newPos = { ...state.pos };
@@ -44,6 +45,7 @@ export function executeCode(
   };
 
   const processBlock = (block: CodeBlock) => {
+    steps++;
     switch (block.type) {
       case 'MOVE_FORWARD':
         moveForward();
@@ -99,5 +101,5 @@ export function executeCode(
       error = "Bot tidak mencapai tujuan. Periksa logika Anda dan coba lagi.";
   }
 
-  return { path, finalState: state, success, error };
+  return { path, finalState: state, success, error, steps };
 }
