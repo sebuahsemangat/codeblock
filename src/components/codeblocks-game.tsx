@@ -34,13 +34,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { levels } from '@/lib/levels';
-import type { CodeBlock, Level, Position, BlockType } from '@/lib/types';
+import type { CodeBlock, CharacterState, Direction } from '@/lib/types';
 import { executeCode } from '@/lib/puzzle-engine';
 import { getHintAction } from '@/app/actions';
 import { CodeblocksLogo } from './codeblocks-logo';
 import { Separator } from './ui/separator';
 
-const BLOCK_ICONS: Record<BlockType, React.ElementType> = {
+const BLOCK_ICONS: Record<CodeBlock['type'], React.ElementType> = {
   MOVE_FORWARD: ArrowRight,
   TURN_LEFT: RotateCcw,
   TURN_RIGHT: RotateCw,
@@ -48,7 +48,7 @@ const BLOCK_ICONS: Record<BlockType, React.ElementType> = {
   LOOP_END: Repeat,
 };
 
-const BLOCK_COLORS: Record<BlockType, string> = {
+const BLOCK_COLORS: Record<CodeBlock['type'], string> = {
   MOVE_FORWARD: 'bg-teal-500 hover:bg-teal-600',
   TURN_LEFT: 'bg-amber-500 hover:bg-amber-600',
   TURN_RIGHT: 'bg-amber-500 hover:bg-amber-600',
@@ -56,7 +56,7 @@ const BLOCK_COLORS: Record<BlockType, string> = {
   LOOP_END: 'bg-fuchsia-600 hover:bg-fuchsia-700',
 };
 
-const BLOCK_NAMES: Record<BlockType, string> = {
+const BLOCK_NAMES: Record<CodeBlock['type'], string> = {
   MOVE_FORWARD: 'Maju',
   TURN_LEFT: 'Belok Kiri',
   TURN_RIGHT: 'Belok Kanan',
@@ -64,12 +64,19 @@ const BLOCK_NAMES: Record<BlockType, string> = {
   LOOP_END: 'Selesai Ulang',
 }
 
+const DIRECTION_ROTATION_MAP: Record<Direction, string> = {
+  UP: 'rotate-0',
+  RIGHT: 'rotate-90',
+  DOWN: 'rotate-180',
+  LEFT: '-rotate-90',
+}
+
 export default function CodeBlocksGame() {
   const [levelIndex, setLevelIndex] = useState(0);
   const [maxUnlockedLevel, setMaxUnlockedLevel] = useState(0);
   const [userCode, setUserCode] = useState<CodeBlock[]>([]);
-  const [executionPath, setExecutionPath] = useState<Position[]>([]);
-  const [botPosition, setBotPosition] = useState<Position>({ x: -1, y: -1 });
+  const [executionPath, setExecutionPath] = useState<CharacterState[]>([]);
+  const [botState, setBotState] = useState<CharacterState>({ pos: { x: -1, y: -1 }, dir: 'RIGHT' });
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'hint'; text: string; score?: number } | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
   const [isHintLoading, setIsHintLoading] = useState(false);
@@ -93,7 +100,7 @@ export default function CodeBlocksGame() {
       setUserCode([]);
     }
     setExecutionPath([]);
-    setBotPosition(currentLevel.start.pos);
+    setBotState(currentLevel.start);
     setMessage(null);
     setPreviousHints([]);
     setIsExecuting(false);
@@ -107,7 +114,7 @@ export default function CodeBlocksGame() {
     localStorage.setItem(`codeblocks_level_${currentLevel.id}`, JSON.stringify(userCode));
   }, [userCode, currentLevel.id]);
   
-  const addBlock = (type: BlockType) => {
+  const addBlock = (type: CodeBlock['type']) => {
     const newBlock: CodeBlock = { id: crypto.randomUUID(), type };
     if (type === 'LOOP_START') {
       newBlock.iterations = 3;
@@ -143,7 +150,7 @@ export default function CodeBlocksGame() {
     let i = 0;
     const interval = setInterval(() => {
       if (i < result.path.length) {
-        setBotPosition(result.path[i]);
+        setBotState(result.path[i]);
         i++;
       } else {
         clearInterval(interval);
@@ -338,13 +345,13 @@ export default function CodeBlocksGame() {
                   {Array.from({length: currentLevel.gridSize.width * currentLevel.gridSize.height}).map((_, i) => {
                       const x = i % currentLevel.gridSize.width;
                       const y = Math.floor(i / currentLevel.gridSize.width);
-                      const isBot = botPosition.x === x && botPosition.y === y;
+                      const isBot = botState.pos.x === x && botState.pos.y === y;
                       const isGoal = currentLevel.goal.x === x && currentLevel.goal.y === y;
                       const isObstacle = currentLevel.obstacles?.some(o => o.x === x && o.y === y);
-                      const isPath = executionPath.some(p => p.x === x && p.y === y);
+                      const isPath = executionPath.some(p => p.pos.x === x && p.pos.y === y);
                       return (
                           <div key={i} className={`border border-border/50 flex items-center justify-center ${isPath ? 'bg-primary/20' : ''}`}>
-                              {isBot && <Bot className="w-6 h-6 text-primary z-10" />}
+                              {isBot && <Bot className={`w-6 h-6 text-primary z-10 transition-transform duration-150 ${DIRECTION_ROTATION_MAP[botState.dir]}`} />}
                               {isGoal && !isBot && <Flag className="w-6 h-6 text-accent" />}
                               {isObstacle && <XSquare className="w-6 h-6 text-destructive" />}
                           </div>

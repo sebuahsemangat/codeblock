@@ -40,7 +40,7 @@ export interface Level {
 }
 
 export interface ExecutionResult {
-  path: Position[];
+  path: CharacterState[];
   finalState: CharacterState;
   success: boolean;
   error: string | null;

@@ -5,7 +5,7 @@ export function executeCode(
   level: Level
 ): ExecutionResult {
   let state: CharacterState = { ...level.start };
-  const path: CharacterState['pos'][] = [state.pos];
+  const path: CharacterState[] = [{ ...state }];
   let error: string | null = null;
   let steps = 0;
 
@@ -26,22 +26,25 @@ export function executeCode(
     }
 
     if (level.obstacles?.some(o => o.x === newPos.x && o.y === newPos.y)) {
-      path.push(newPos);
+      state.pos = newPos; // Update position to show collision
+      path.push({ ...state });
       throw new Error("Bot menabrak rintangan!");
     }
     
     state.pos = newPos;
-    path.push(newPos);
+    path.push({ ...state });
   };
 
   const turnLeft = () => {
     const dirMap = { UP: 'LEFT', LEFT: 'DOWN', DOWN: 'RIGHT', RIGHT: 'UP' };
     state.dir = dirMap[state.dir] as CharacterState['dir'];
+    path.push({ ...state });
   };
 
   const turnRight = () => {
     const dirMap = { UP: 'RIGHT', RIGHT: 'DOWN', DOWN: 'LEFT', LEFT: 'UP' };
     state.dir = dirMap[state.dir] as CharacterState['dir'];
+    path.push({ ...state });
   };
 
   const processBlock = (block: CodeBlock) => {
