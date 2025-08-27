@@ -311,7 +311,7 @@ export default function CodeBlocksGame() {
                             type="number"
                             value={block.iterations}
                             onChange={(e) => updateBlockIterations(block.id, parseInt(e.target.value))}
-                            className="w-12 h-6"
+                            className="w-12 h-6 text-black"
                          />
                       </div>
                     )}
@@ -384,7 +384,7 @@ export default function CodeBlocksGame() {
           </CardContent>
         </Card>
       </main>
-      <footer className="text-center text-muted-foreground text-sm p-2">
+      <footer className="text-center text-sm p-2 bg-card rounded-lg border">
         Created by ICSO SMK Informatika Sumedang
       </footer>
     </div>
