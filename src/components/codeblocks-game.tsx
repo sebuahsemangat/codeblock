@@ -218,7 +218,7 @@ export default function CodeBlocksGame() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-background text-foreground p-4 gap-4">
+    <div className="flex flex-col h-screen bg-background text-foreground lg:p-4 gap-4">
       <header className="flex items-center justify-between bg-card p-2 rounded-lg border">
         <div className="flex items-center gap-3">
           <CodeblocksLogo />
@@ -246,7 +246,7 @@ export default function CodeBlocksGame() {
         </div>
       </header>
 
-      <main className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 min-h-0">
+      <main className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 min-h-0 p-4 lg:p-0">
         <Card className="flex flex-col">
           <CardHeader>
             <CardTitle>Kotak Alat</CardTitle>
@@ -384,7 +384,7 @@ export default function CodeBlocksGame() {
           </CardContent>
         </Card>
       </main>
-      <footer className="text-center text-sm p-2 bg-card rounded-lg border">
+      <footer className="text-center text-sm p-2 bg-card rounded-lg border lg:static fixed bottom-0 left-0 right-0 lg:rounded-lg rounded-none lg:border border-t">
         Created by ICSO SMK Informatika Sumedang
       </footer>
     </div>
